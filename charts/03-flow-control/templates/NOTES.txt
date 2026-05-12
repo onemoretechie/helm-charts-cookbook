@@ -1,0 +1,17 @@
+{{ include "flow-control.fullname" . }} installed.
+
+Feature flags in effect:
+  ingress.enabled     = {{ .Values.ingress.enabled }}
+  extraConfig.enabled = {{ .Values.extraConfig.enabled }}
+  sidecar.enabled     = {{ .Values.sidecar.enabled }}
+
+{{- if .Values.ingress.enabled }}
+
+Ingress: http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}{{ .Values.ingress.path }}
+{{- else }}
+
+No Ingress. Port-forward:
+
+  kubectl port-forward svc/{{ include "flow-control.fullname" . }} 8080:{{ .Values.service.port }} \
+    -n {{ .Release.Namespace }}
+{{- end }}

@@ -1,0 +1,15 @@
+Thanks for installing {{ .Chart.Name }}-{{ .Chart.Version }}.
+
+Release name : {{ .Release.Name }}
+Namespace    : {{ .Release.Namespace }}
+
+Inspect the ConfigMap this chart created:
+
+  kubectl get configmap {{ .Release.Name }}-hello -n {{ .Release.Namespace }} -o yaml
+
+The greeting you configured:
+
+  {{ .Values.greeting }}
+
+This is the smallest useful chart in the cookbook. Next, head to
+charts/02-named-templates to see how to factor out the labels you see above.

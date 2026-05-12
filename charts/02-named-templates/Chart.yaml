@@ -1,0 +1,17 @@
+apiVersion: v2
+name: named-templates
+description: Demonstrates _helpers.tpl - define/include, common labels, fullname.
+type: application
+version: 0.1.0
+appVersion: "1.27"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - cookbook
+  - tutorial
+  - helpers
+home: https://github.com/onemoretechie/helm-charts-cookbook
+sources:
+  - https://github.com/onemoretechie/helm-charts-cookbook
+maintainers:
+  - name: OneMoreTechie
+    url: https://github.com/onemoretechie

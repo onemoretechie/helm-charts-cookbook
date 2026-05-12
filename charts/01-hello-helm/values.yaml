@@ -1,0 +1,12 @@
+# Default values for hello-helm.
+# This chart's whole job is to render a single ConfigMap so you can see
+# how values flow from values.yaml into a template via .Values.
+
+# Greeting written into the ConfigMap under the key "message".
+greeting: "Hello from the OneMoreTechie Helm cookbook!"
+
+# Free-form extra entries; rendered as keys in the same ConfigMap.
+# Override with: --set-string extras.owner=alice
+extras:
+  owner: "platform-team"
+  environment: "demo"

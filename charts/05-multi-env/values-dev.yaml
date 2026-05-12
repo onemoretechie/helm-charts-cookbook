@@ -1,0 +1,26 @@
+# Development overrides.
+# Smallest possible footprint, ingress on a local host, verbose logging.
+
+environment: "dev"
+
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "dev.cookbook.local"
+  path: "/"
+  pathType: "Prefix"
+
+config:
+  LOG_LEVEL: "debug"
+  FEATURE_NEW_UI: "true"
+  DEV_BANNER: "true"

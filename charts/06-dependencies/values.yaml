@@ -1,0 +1,60 @@
+# Default values for the dependencies chart.
+
+# Toggle the redis subchart on/off without editing Chart.yaml.
+# Maps to `condition: redis.enabled` on the dependency declaration.
+redis:
+  enabled: false
+  # Anything under `redis:` other than `enabled` is passed straight into the
+  # subchart's own values. With `alias: cache` set in Chart.yaml the subchart
+  # is actually addressed as `.Subcharts.cache` from this parent chart's
+  # templates, but its values block still lives under the SUBCHART NAME
+  # (`redis`) here, because that's what the alias points at.
+  architecture: standalone
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: false
+
+# Frontend app values. The frontend reaches Redis via a service name that
+# the subchart renders (see env vars in the deployment template).
+replicaCount: 1
+
+image:
+  repository: nginx
+  tag: "1.27-alpine"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  fsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+# Tag-level toggle. When `tags.storage` is false, the redis dependency is
+# skipped regardless of redis.enabled. Tags are useful when several deps
+# logically belong to the same group (e.g. all storage backends).
+tags:
+  storage: true

@@ -1,0 +1,11 @@
+{{ include "named-templates.fullname" . }} installed.
+
+Port-forward and curl:
+
+  kubectl port-forward svc/{{ include "named-templates.fullname" . }} 8080:{{ .Values.service.port }} \
+    -n {{ .Release.Namespace }}
+  curl -sI http://127.0.0.1:8080/
+
+Inspect the rendered labels (see how _helpers.tpl unified them):
+
+  kubectl get deploy {{ include "named-templates.fullname" . }} -n {{ .Release.Namespace }} -o yaml | grep -A2 labels

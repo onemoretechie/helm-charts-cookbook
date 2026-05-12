@@ -1,0 +1,51 @@
+{{- /*
+  post-upgrade hook.
+
+  Runs only on `helm upgrade`, never on initial install. Use it for things like
+  cache warmup, schema migration verification, or routing changes that should
+  only happen on a version bump.
+
+  hook-delete-policy: hook-failed lets you keep the Job around for forensics
+  when an upgrade misbehaves; if you'd rather clean up always, add hook-succeeded too.
+*/ -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "hooks.fullname" . }}-post-upgrade
+  labels:
+    {{- include "hooks.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hook
+  annotations:
+    "helm.sh/hook": post-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  activeDeadlineSeconds: {{ .Values.hookActiveDeadlineSeconds }}
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        {{- include "hooks.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: hook
+    spec:
+      restartPolicy: Never
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: verify
+          image: "{{ .Values.hookImage.repository }}:{{ .Values.hookImage.tag }}"
+          command:
+            - sh
+            - -c
+            - |
+              echo "[post-upgrade] Verifying release {{ .Release.Name }} at revision {{ .Release.Revision }}";
+              echo "[post-upgrade] Would run smoke tests against the new pods here.";
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

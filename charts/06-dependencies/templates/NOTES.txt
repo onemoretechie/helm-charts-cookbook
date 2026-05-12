@@ -1,0 +1,24 @@
+{{ include "dependencies.fullname" . }} installed.
+
+Subchart status:
+  redis (alias: cache) enabled = {{ .Values.redis.enabled }}
+
+{{- if .Values.redis.enabled }}
+
+The frontend pods are configured with:
+  CACHE_HOST = {{ include "dependencies.redisHost" . }}
+  CACHE_PORT = 6379
+
+Discover the subchart Service:
+
+  kubectl get svc {{ include "dependencies.redisHost" . }} -n {{ .Release.Namespace }}
+{{- else }}
+
+Redis is OFF (.Values.redis.enabled is false). To enable:
+
+  helm upgrade --install {{ .Release.Name }} charts/06-dependencies \
+    --set redis.enabled=true
+
+You must first run `helm dependency update charts/06-dependencies` so the
+Bitnami subchart is downloaded into the chart/charts/ directory.
+{{- end }}

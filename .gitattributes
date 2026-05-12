@@ -1,0 +1,17 @@
+# Force LF line endings for all text-like assets in this repo.
+* text=auto eol=lf
+
+*.yaml   text eol=lf
+*.yml    text eol=lf
+*.tpl    text eol=lf
+*.md     text eol=lf
+*.sh     text eol=lf
+*.txt    text eol=lf
+*.json   text eol=lf
+*.lock   text eol=lf
+
+# Binary safety net
+*.tgz    binary
+*.png    binary
+*.jpg    binary
+*.gif    binary

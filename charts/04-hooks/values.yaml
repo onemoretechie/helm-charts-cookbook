@@ -1,0 +1,46 @@
+# Default values for hooks.
+
+replicaCount: 1
+
+image:
+  repository: nginx
+  tag: "1.27-alpine"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Image used by every hook Job in this chart. busybox is small and lets us
+# `echo` something visible from each lifecycle phase.
+hookImage:
+  repository: busybox
+  tag: "1.36"
+
+# Activeline timeouts for hook Jobs (seconds). Helm waits up to this long for
+# the Job's pod template to finish before declaring the release failed.
+hookActiveDeadlineSeconds: 60
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL

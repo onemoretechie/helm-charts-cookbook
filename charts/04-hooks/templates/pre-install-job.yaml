@@ -1,0 +1,55 @@
+{{- /*
+  pre-install hook.
+
+  Runs BEFORE any other resource in the chart is created.
+  Weight -10 makes sure it runs before any other pre-install hook
+  (lower weight = runs first).
+
+  hook-delete-policy:
+    before-hook-creation : delete any prior hook resource with the same name
+                           so re-running install/upgrade is clean.
+    hook-succeeded       : delete this Job after success so the cluster stays tidy.
+*/ -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "hooks.fullname" . }}-pre-install
+  labels:
+    {{- include "hooks.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hook
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  activeDeadlineSeconds: {{ .Values.hookActiveDeadlineSeconds }}
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        {{- include "hooks.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: hook
+    spec:
+      restartPolicy: Never
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: seed
+          image: "{{ .Values.hookImage.repository }}:{{ .Values.hookImage.tag }}"
+          command:
+            - sh
+            - -c
+            - |
+              echo "[pre-install] Seeding fictional DB for release {{ .Release.Name }}";
+              echo "[pre-install] Namespace: {{ .Release.Namespace }}";
+              sleep 1;
+              echo "[pre-install] done.";
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

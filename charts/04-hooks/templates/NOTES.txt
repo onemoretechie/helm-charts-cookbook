@@ -1,0 +1,14 @@
+{{ include "hooks.fullname" . }} installed.
+
+Hooks attached to this chart:
+  pre-install   weight=-10  policy=before-hook-creation,hook-succeeded
+  post-install  weight= 10  policy=before-hook-creation,hook-succeeded
+  post-upgrade  weight=  0  policy=before-hook-creation,hook-succeeded
+
+See hook logs (Job is deleted on success, so look fast or use --debug):
+
+  kubectl logs -l app.kubernetes.io/component=hook -n {{ .Release.Namespace }}
+
+Trigger the post-upgrade hook:
+
+  helm upgrade {{ .Release.Name }} charts/04-hooks

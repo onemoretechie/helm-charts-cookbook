@@ -1,0 +1,19 @@
+apiVersion: v2
+name: hello-helm
+description: The minimum viable Helm chart. Teaches what Chart.yaml is for.
+type: application
+# version is the chart version. Bump on any chart change.
+version: 0.1.0
+# appVersion is what the chart deploys. Bump when the app image changes.
+appVersion: "1.27"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - cookbook
+  - tutorial
+  - basics
+home: https://github.com/onemoretechie/helm-charts-cookbook
+sources:
+  - https://github.com/onemoretechie/helm-charts-cookbook
+maintainers:
+  - name: OneMoreTechie
+    url: https://github.com/onemoretechie

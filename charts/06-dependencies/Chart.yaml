@@ -1,0 +1,44 @@
+apiVersion: v2
+name: dependencies
+description: Subchart dependencies, Chart.lock, aliases, condition keys.
+type: application
+version: 0.1.0
+appVersion: "1.27"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - cookbook
+  - tutorial
+  - dependencies
+home: https://github.com/onemoretechie/helm-charts-cookbook
+sources:
+  - https://github.com/onemoretechie/helm-charts-cookbook
+maintainers:
+  - name: OneMoreTechie
+    url: https://github.com/onemoretechie
+
+# Subchart dependencies.
+#
+# The Bitnami Redis chart is pulled by name + version. `repository:` points
+# at the Bitnami OCI / HTTP registry. `condition:` lets the parent chart turn
+# the dependency on/off without editing this file. `alias:` lets the same
+# subchart be installed under a different release-internal name (useful for
+# multi-instance patterns).
+#
+# To use this chart against a live cluster you must first run:
+#
+#   helm dependency update charts/06-dependencies
+#
+# That populates charts/06-dependencies/charts/ with the resolved .tgz files
+# and writes Chart.lock. Both are gitignored - the lock file shown here is
+# committed only as a teaching example (see Chart.lock in this directory).
+dependencies:
+  - name: redis
+    version: "20.x.x"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.enabled
+    alias: cache
+    tags:
+      - storage
+    import-values:
+      - child: master.service
+        parent: cacheService

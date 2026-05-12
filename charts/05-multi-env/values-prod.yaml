@@ -1,0 +1,26 @@
+# Production overrides.
+# Real replica count, real resource budget, ingress on the production host,
+# new UI flag intentionally OFF (lit up by a separate rollout, not the chart).
+
+environment: "prod"
+
+replicaCount: 3
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "www.cookbook.example"
+  path: "/"
+  pathType: "Prefix"
+
+config:
+  LOG_LEVEL: "warn"
+  FEATURE_NEW_UI: "false"

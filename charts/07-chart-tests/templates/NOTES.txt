@@ -1,0 +1,13 @@
+{{ include "chart-tests.fullname" . }} installed.
+
+Run the built-in connection test:
+
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
+
+What it does:
+  Creates a Pod that wgets http://{{ include "chart-tests.fullname" . }}:{{ .Values.service.port }}{{ .Values.testPath }}
+  inside the cluster and exits 0 on success.
+
+Read the test pod's output (only available before it's auto-deleted):
+
+  kubectl logs -l app.kubernetes.io/component=test -n {{ .Release.Namespace }}

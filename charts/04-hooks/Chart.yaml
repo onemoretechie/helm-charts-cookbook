@@ -1,0 +1,17 @@
+apiVersion: v2
+name: hooks
+description: Pre-install / post-install / post-upgrade Helm hooks with weights.
+type: application
+version: 0.1.0
+appVersion: "1.27"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - cookbook
+  - tutorial
+  - hooks
+home: https://github.com/onemoretechie/helm-charts-cookbook
+sources:
+  - https://github.com/onemoretechie/helm-charts-cookbook
+maintainers:
+  - name: OneMoreTechie
+    url: https://github.com/onemoretechie

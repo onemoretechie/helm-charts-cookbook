@@ -1,0 +1,47 @@
+{{- /*
+  Test pod fired by `helm test <release>`.
+
+  It only runs when explicitly requested - never during install or upgrade.
+
+  hook-delete-policy: before-hook-creation,hook-succeeded
+    - before-hook-creation: clean up a stale test pod from a prior run.
+    - hook-succeeded:       remove the pod once it has exited 0.
+  Omit hook-succeeded if you want the pod logs to stick around for inspection.
+*/ -}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "chart-tests.fullname" . }}-test-connection
+  labels:
+    {{- include "chart-tests.labels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: {{ .Values.testActiveDeadlineSeconds }}
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: probe
+      image: "{{ .Values.testImage.repository }}:{{ .Values.testImage.tag }}"
+      command:
+        - sh
+        - -c
+        - |
+          set -e
+          URL="http://{{ include "chart-tests.fullname" . }}:{{ .Values.service.port }}{{ .Values.testPath }}"
+          echo "Probing $URL"
+          wget --spider --server-response --tries=5 --timeout=5 "$URL"
+          echo "OK"
+      securityContext:
+        {{- toYaml .Values.containerSecurityContext | nindent 8 }}
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi

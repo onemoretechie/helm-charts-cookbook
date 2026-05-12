@@ -1,0 +1,11 @@
+{{ include "multi-env.fullname" . }} installed in environment "{{ .Values.environment }}".
+
+Effective settings:
+  replicaCount = {{ .Values.replicaCount }}
+  ingress      = {{ .Values.ingress.enabled }}{{ if .Values.ingress.enabled }} ({{ .Values.ingress.host }}){{ end }}
+  log level    = {{ index .Values.config "LOG_LEVEL" }}
+
+Re-deploy to a different environment:
+
+  helm upgrade --install {{ .Release.Name }} charts/05-multi-env \
+    -f charts/05-multi-env/values-staging.yaml

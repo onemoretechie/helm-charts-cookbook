@@ -1,0 +1,49 @@
+{{- /*
+  post-install hook.
+
+  Runs AFTER the chart's regular resources are created and Kubernetes has
+  marked them ready (for resources Helm knows how to wait on, e.g. Deployments).
+
+  Weight 10 sequences it after any other post-install hook with smaller weight.
+*/ -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "hooks.fullname" . }}-post-install
+  labels:
+    {{- include "hooks.labels" . | nindent 4 }}
+    app.kubernetes.io/component: hook
+  annotations:
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "10"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  activeDeadlineSeconds: {{ .Values.hookActiveDeadlineSeconds }}
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        {{- include "hooks.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: hook
+    spec:
+      restartPolicy: Never
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: announce
+          image: "{{ .Values.hookImage.repository }}:{{ .Values.hookImage.tag }}"
+          command:
+            - sh
+            - -c
+            - |
+              echo "[post-install] Release {{ .Release.Name }} is up.";
+              echo "[post-install] Would emit a Slack / PagerDuty event here.";
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

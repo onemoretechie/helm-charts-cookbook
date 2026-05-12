@@ -1,0 +1,55 @@
+# Defaults for multi-env.
+# These are the values used when no env-specific file is supplied via `-f`.
+# Treat values.yaml as the "shape" of the chart and the values-<env>.yaml files
+# as overrides for only the fields that differ between environments.
+
+# Logical environment name. Env-specific files override this string.
+environment: "default"
+
+replicaCount: 1
+
+image:
+  repository: nginx
+  tag: "1.27-alpine"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: "nginx"
+  host: "example.local"
+  path: "/"
+  pathType: "Prefix"
+
+# Free-form key/value pairs that end up as a ConfigMap.
+# Each env defines its own set in values-<env>.yaml.
+config:
+  LOG_LEVEL: "info"
+  FEATURE_NEW_UI: "false"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  fsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL

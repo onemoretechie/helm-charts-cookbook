@@ -1,0 +1,49 @@
+# Default values for chart-tests.
+
+replicaCount: 1
+
+image:
+  repository: nginx
+  tag: "1.27-alpine"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Image used by the helm-test connection pod. busybox ships wget which is
+# enough to do a basic HTTP probe.
+testImage:
+  repository: busybox
+  tag: "1.36"
+
+# HTTP path the connection test asks the service for. "/" is good enough for
+# nginx's default landing page.
+testPath: "/"
+
+# How long the test pod is allowed to live before it's considered failed.
+testActiveDeadlineSeconds: 30
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  fsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL

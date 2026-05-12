@@ -1,0 +1,18 @@
+{{- /*
+  The entire file renders only when extraConfig.enabled is true.
+  `with` rebinds the scope to .Values.extraConfig so we can use $.Release etc.
+*/ -}}
+{{- if .Values.extraConfig.enabled }}
+{{- with .Values.extraConfig }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "flow-control.fullname" $ }}-extra
+  labels:
+    {{- include "flow-control.labels" $ | nindent 4 }}
+data:
+  {{- range $k, $v := .data }}
+  {{ $k }}: {{ $v | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}

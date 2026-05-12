@@ -1,0 +1,17 @@
+apiVersion: v2
+name: multi-env
+description: Single chart, separate values files per environment (dev/staging/prod).
+type: application
+version: 0.1.0
+appVersion: "1.27"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - cookbook
+  - tutorial
+  - environments
+home: https://github.com/onemoretechie/helm-charts-cookbook
+sources:
+  - https://github.com/onemoretechie/helm-charts-cookbook
+maintainers:
+  - name: OneMoreTechie
+    url: https://github.com/onemoretechie
